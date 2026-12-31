@@ -1,3 +1,13 @@
 {
-  "lieux": []
+  "lieux": [
+    {
+      "nom": "Odyssa",
+      "adresse": "89 avenue Émile Zola, 75015 Paris",
+      "lat": 48.8467421,
+      "lng": 2.2880231,
+      "tags": ["restaurant"],
+      "a_manger": "Cuisine méditerranéenne, tartine gratinée au chalumeau, tiramisu, brunch le week-end, cocktails maison",
+      "source": "https://www.instagram.com/odyssa.restaurant/"
+    }
+  ]
 }
