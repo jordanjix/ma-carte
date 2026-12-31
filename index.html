@@ -63,6 +63,14 @@ function creerLigne(lieu) {
     t.textContent = lieu.tags.join(', ');
     div.append(t);
   }
+  if (lieu.source && /^https:\/\//.test(lieu.source)) {
+    const lien = document.createElement('a');
+    lien.href = lieu.source;
+    lien.target = '_blank';
+    lien.rel = 'noopener';
+    lien.textContent = 'Voir sur Instagram';
+    div.append(lien);
+  }
   if (lieu.km !== undefined) {
     const k = document.createElement('small');
     k.textContent = lieu.km.toFixed(1) + ' km';
