@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carnet de lieux</title>
+<meta name="description" content="Carte de points d'intérêt : cafés, restaurants, pâtisseries.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body { margin: 0; font-family: system-ui, sans-serif; }
+header { padding: .75rem 1rem; border-bottom: 1px solid #ddd; }
+h1 { font-size: 1.2rem; margin: 0 0 .5rem; }
+#filtres button, #pres { margin: .2rem .2rem .2rem 0; padding: .3rem .6rem; border: 1px solid #999; background: #fff; border-radius: 6px; cursor: pointer; }
+#filtres button.actif { background: #222; color: #fff; }
+#carte { height: 55vh; }
+#liste { padding: .5rem 1rem; }
+.lieu { border-bottom: 1px solid #eee; padding: .5rem 0; }
+.lieu small { color: #555; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Carnet de lieux</h1>
+  <div id="filtres"></div>
+  <button id="pres" type="button">Près de moi</button>
+</header>
+<div id="carte"></div>
+<div id="liste"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const carte = L.map('carte').setView([48.85, 2.35], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap'
+}).addTo(carte);
+
+const couches = L.layerGroup().addTo(carte);
+let lieux = [];
+let filtre = null;
+let position = null;
+
+function distanceKm(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function creerLigne(lieu) {
+  const div = document.createElement('div');
+  div.className = 'lieu';
+  const titre = document.createElement('strong');
+  titre.textContent = lieu.nom;
+  const adresse = document.createElement('small');
+  adresse.textContent = lieu.adresse;
+  div.append(titre, adresse);
+  if (lieu.a_manger) {
+    const plat = document.createElement('small');
+    plat.textContent = 'À manger : ' + lieu.a_manger;
+    div.append(plat);
+  }
+  if (lieu.tags && lieu.tags.length) {
+    const t = document.createElement('small');
+    t.textContent = lieu.tags.join(', ');
+    div.append(t);
+  }
+  if (lieu.km !== undefined) {
+    const k = document.createElement('small');
+    k.textContent = lieu.km.toFixed(1) + ' km';
+    div.append(k);
+  }
+  return div;
+}
+
+function afficher() {
+  couches.clearLayers();
+  let visibles = lieux.filter(l => !filtre || (l.tags || []).includes(filtre));
+  if (position) {
+    visibles = visibles.map(l => ({ ...l, km: distanceKm(position, l) })).sort((a, b) => a.km - b.km);
+  }
+  const liste = document.getElementById('liste');
+  liste.replaceChildren();
+  if (!visibles.length) {
+    const vide = document.createElement('p');
+    vide.textContent = 'Aucun lieu pour l’instant.';
+    liste.append(vide);
+  }
+  for (const lieu of visibles) {
+    liste.append(creerLigne(lieu));
+    const marqueur = L.marker([lieu.lat, lieu.lng]);
+    marqueur.bindPopup(creerLigne(lieu));
+    couches.addLayer(marqueur);
+  }
+}
+
+function dessinerFiltres() {
+  const zone = document.getElementById('filtres');
+  zone.replaceChildren();
+  const etiquettes = [null, ...new Set(lieux.flatMap(l => l.tags || []))].sort((a, b) => (a || '').localeCompare(b || ''));
+  for (const tag of etiquettes) {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.textContent = tag || 'Tous';
+    if (filtre === tag) bouton.classList.add('actif');
+    bouton.addEventListener('click', () => { filtre = tag; dessinerFiltres(); afficher(); });
+    zone.append(bouton);
+  }
+}
+
+document.getElementById('pres').addEventListener('click', () => {
+  navigator.geolocation.getCurrentPosition(p => {
+    position = { lat: p.coords.latitude, lng: p.coords.longitude };
+    carte.setView([position.lat, position.lng], 14);
+    afficher();
+  }, () => alert('Position refusée ou indisponible.'));
+});
+
+fetch('data/lieux.json')
+  .then(r => r.json())
+  .then(d => {
+    lieux = d.lieux || [];
+    dessinerFiltres();
+    afficher();
+    if (lieux.length) {
+      carte.fitBounds(lieux.map(l => [l.lat, l.lng]));
+    }
+  });
+</script>
+</body>
+</html>
