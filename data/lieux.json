@@ -8,6 +8,15 @@
       "tags": ["restaurant"],
       "a_manger": "Cuisine méditerranéenne, tartine gratinée au chalumeau, tiramisu, brunch le week-end, cocktails maison",
       "source": "https://www.instagram.com/odyssa.restaurant/"
+    },
+    {
+      "nom": "MAD",
+      "adresse": "36 rue Popincourt, 75011 Paris",
+      "lat": 48.8590183,
+      "lng": 2.3762461,
+      "tags": ["restaurant", "pizza"],
+      "a_manger": "Pizzas au levain, style Détroit, à emporter",
+      "source": "https://www.instagram.com/madpizzaparis/"
     }
   ]
 }
