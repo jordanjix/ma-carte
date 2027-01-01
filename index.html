@@ -7,15 +7,18 @@
 <meta name="description" content="Carte de points d'intérêt : cafés, restaurants, pâtisseries.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-body { margin: 0; font-family: system-ui, sans-serif; }
-header { padding: .75rem 1rem; border-bottom: 1px solid #ddd; }
-h1 { font-size: 1.2rem; margin: 0 0 .5rem; }
-#filtres button, #pres { margin: .2rem .2rem .2rem 0; padding: .3rem .6rem; border: 1px solid #999; background: #fff; border-radius: 6px; cursor: pointer; }
-#filtres button.actif { background: #222; color: #fff; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #f7f5f2; color: #222; }
+header { padding: .75rem 1rem; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+#filtres button, #pres { min-height: 44px; margin: .2rem .2rem .2rem 0; padding: .3rem .9rem; border: 1px solid #ccc; background: #fff; border-radius: 999px; font: inherit; cursor: pointer; }
+#filtres button.actif { background: #222; color: #fff; border-color: #222; }
+#pres { background: #2f6fbd; color: #fff; border-color: #2f6fbd; }
 #carte { height: 55vh; }
-#liste { padding: .5rem 1rem; }
-.lieu { border-bottom: 1px solid #eee; padding: .5rem 0; }
+#liste { padding: .5rem 1rem; max-width: 640px; margin: 0 auto; }
+.lieu { background: #fff; border-radius: 12px; padding: .9rem 1rem; margin: .6rem 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.lieu strong { font-size: 1.05rem; }
 .lieu small { color: #555; display: block; }
+.lieu a { display: inline-block; margin-top: .4rem; color: #2f6fbd; }
 </style>
 </head>
 <body>
